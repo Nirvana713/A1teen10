@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A1 Adolescent Reading Assessment & Teacher Dashboard</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#080c0a',
+            charcoal: '#111814',
+            forest: '#142e22',
+            emeraldDark: '#0d3b2a',
+            emeraldAccent: '#10b981',
+            neonGreen: '#22c55e',
+            neonBright: '#4ade80',
+          },
+          boxShadow: {
+            'neon': '0 0 15px rgba(34, 197, 94, 0.25)',
+            'neon-lg': '0 0 25px rgba(34, 197, 94, 0.4)',
+            'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.5)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background: radial-gradient(circle at top center, #142e22 0%, #0b1410 45%, #050806 100%);
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism Card Style */
+    .glass-card {
+      background: rgba(17, 24, 20, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(34, 197, 94, 0.2);
+    }
+
+    .glass-card-hover:hover {
+      border-color: rgba(34, 197, 94, 0.5);
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.2);
+    }
+
+    /* Neon Accent Glow */
+    .neon-glow {
+      box-shadow: 0 0 15px rgba(34, 197, 94, 0.3);
+    }
+
+    .neon-border-focus:focus {
+      outline: none;
+      border-color: #22c55e;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.4);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #080c0a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #142e22;
+      border-radius: 4px;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #10b981;
+    }
+
+    /* Hide element utility */
+    .hidden-view {
+      display: none !important;
+    }
+
+    /* Custom Radio Option Selection Styling */
+    .option-card {
+      transition: all 0.2s ease-in-out;
+    }
+    .option-card:hover {
+      background: rgba(20, 46, 34, 0.6);
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+    .option-card.selected {
+      background: rgba(20, 70, 48, 0.85);
+      border-color: #22c55e;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.3);
+    }
+
+    /* Print Optimization Rules */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print, header, footer, button, nav, .modal-backdrop {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .glass-card {
+        background: #ffffff !important;
+        border: 1px solid #cccccc !important;
+        box-shadow: none !important;
+        color: #000000 !important;
+      }
+      .text-slate-200, .text-slate-300, .text-slate-400, .text-slate-100 {
+        color: #111111 !important;
+      }
+      .text-emerald-400, .text-neonGreen, .text-neonBright {
+        color: #047857 !important;
+      }
+      .print-border {
+        border: 1px solid #999999 !important;
+      }
+      #reportView {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen antialiased text-slate-200 selection:bg-neonGreen selection:text-black">
+
+  <header class="no-print sticky top-0 z-40 backdrop-blur-md bg-obsidian/80 border-b border-emerald-900/40 px-4 lg:px-8 py-3.5 transition-all">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <!-- App Brand -->
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-forest via-emeraldDark to-emeraldAccent p-0.5 shadow-neon">
+          <div class="w-full h-full bg-obsidian rounded-[10px] flex items-center justify-center">
+            <i class="fa-solid font-bold fa-book-open-reader text-neonBright text-lg"></i>
+          </div>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight tracking-wide text-slate-100">
+            Read<span class="text-neonBright">Pulse</span> <span class="text-xs font-semibold uppercase px-2 py-0.5 rounded bg-forest border border-emerald-500/30 text-emerald-300">A1 Daily Routine</span>
+          </h1>
+          <p class="text-xs text-slate-400 hidden sm:block">Adolescent Literacy & Assessment Engine</p>
+        </div>
+      </div>
+
+      <!-- Sync Status Header Pill -->
+      <div class="flex items-center space-x-3">
+        <!-- Network Connection Indicator Badge -->
+        <div id="syncBadge" class="flex items-center space-x-2 text-xs font-medium px-3 py-1.5 rounded-full bg-charcoal border border-emerald-800/50">
+          <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="syncText" class="text-slate-300">Online & Connected</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 relative">
+
+    <!-- VIEW 1: WELCOME & REGISTRATION SCREEN -->
+    <!-- ===================================== -->
+    <section id="welcomeView" class="max-w-2xl mx-auto py-8">
+      <div class="glass-card rounded-2xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+        <!-- Glow Overlay -->
+        <div class="absolute -right-20 -top-20 w-56 h-56 bg-neonGreen/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="text-center mb-8">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-950/80 border border-emerald-500/40 text-neonBright mb-3">
+            <i class="fa-solid fa-clock"></i> Daily Routine Reading Assessment
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Welcome to the English Assessment</h2>
+          <p class="text-slate-300 text-sm sm:text-base mt-2">
+            Please fill out your student registration details to start the reading task. You will have 10 reading comprehension questions to complete.
+          </p>
+        </div>
+
+        <!-- Registration Form -->
+        <form id="registrationForm" onsubmit="handleRegistration(event)" class="space-y-4 sm:space-y-5">
+          <div>
+            <label for="fullName" class="block text-xs uppercase tracking-wider font-semibold text-emerald-400 mb-1.5">
+              Full Name <span class="text-red-400">*</span>
+            </label>
+            <div class="relative">
+              <i class="fa-solid fa-user absolute left-3.5 top-3.5 text-slate-500 text-sm"></i>
+              <input type="text" id="fullName" required placeholder="e.g. Alex Morgan"
+                class="w-full bg-charcoal/90 border border-emerald-900/60 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 neon-border-focus transition">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="studentId" class="block text-xs uppercase tracking-wider font-semibold text-emerald-400 mb-1.5">
+                Student ID / Code <span class="text-red-400">*</span>
+              </label>
+              <div class="relative">
+                <i class="fa-solid fa-id-card absolute left-3.5 top-3.5 text-slate-500 text-sm"></i>
+                <input type="text" id="studentId" required placeholder="e.g. STU-2026-88"
+                  class="w-full bg-charcoal/90 border border-emerald-900/60 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 neon-border-focus transition">
+              </div>
+            </div>
+
+            <div>
+              <label for="studentGroup" class="block text-xs uppercase tracking-wider font-semibold text-emerald-400 mb-1.5">
+                Group / Grade <span class="text-red-400">*</span>
+              </label>
+              <div class="relative">
+                <i class="fa-solid fa-users text-slate-500 absolute left-3.5 top-3.5 text-sm"></i>
+                <input type="text" id="studentGroup" required placeholder="e.g. 9th Grade A"
+                  class="w-full bg-charcoal/90 border border-emerald-900/60 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 neon-border-focus transition">
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="studentAge" class="block text-xs uppercase tracking-wider font-semibold text-emerald-400 mb-1.5">
+              Age <span class="text-red-400">*</span>
+            </label>
+            <div class="relative">
+              <i class="fa-solid fa-cake-candles absolute left-3.5 top-3.5 text-slate-500 text-sm"></i>
+              <input type="number" id="studentAge" min="10" max="25" required placeholder="e.g. 14"
+                class="w-full bg-charcoal/90 border border-emerald-900/60 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 neon-border-focus transition">
+            </div>
+          </div>
+
+          <!-- Assessment Details Box -->
+          <div class="p-4 rounded-xl bg-forest/40 border border-emerald-800/40 text-xs text-slate-300 space-y-1.5">
+            <div class="flex items-center text-emerald-300 font-semibold mb-1">
+              <i class="fa-solid fa-circle-info mr-2"></i> Assessment Structure:
+            </div>
+            <p>• <strong>Text Title:</strong> Maya's Daily Routine</p>
+            <p>• <strong>Total Questions:</strong> 10</p>
+            <p>• <strong>Features:</strong> Continuous progress saving, reference text always available.</p>
+          </div>
+
+          <!-- Submit Register Button -->
+          <button type="submit" id="startAssessmentBtn"
+            class="w-full py-3.5 px-6 rounded-xl font-bold text-slate-900 bg-gradient-to-r from-neonGreen via-neonBright to-emerald-400 hover:brightness-110 active:scale-[0.99] shadow-neon transition duration-200 flex items-center justify-center space-x-2">
+            <span>Begin Assessment</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ASSESSMENT ENGINE (QUESTIONS & TEXT) -->
+    <!-- ============================================ -->
+    <section id="assessmentView" class="hidden-view space-y-6">
+
+      <!-- Top Sticky Progress Bar & Quick Actions Header -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 sticky top-16 z-30 shadow-xl border-emerald-500/30">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="flex items-center space-x-3">
+            <h2 class="text-sm sm:text-base font-bold text-slate-100">
+              Maya's Daily Routine — Reading Assessment
+            </h2>
+          </div>
+
+          <!-- Reading Modal Trigger Button -->
+          <div class="flex items-center space-x-2">
+            <button onclick="openReadingModal()"
+              class="px-3.5 py-1.5 rounded-lg bg-emerald-950 hover:bg-forest border border-neonGreen/50 text-neonBright text-xs font-semibold flex items-center space-x-1.5 shadow-sm transition">
+              <i class="fa-solid fa-book-open"></i>
+              <span>View Reading Text</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Visual Progress Bar -->
+        <div class="w-full bg-charcoal rounded-full h-3 overflow-hidden p-0.5 border border-emerald-900/50">
+          <div id="progressBarFill" class="bg-gradient-to-r from-emerald-600 via-neonGreen to-neonBright h-full rounded-full transition-all duration-300 w-[10%]"></div>
+        </div>
+
+        <div class="flex justify-between items-center text-xs text-slate-400 mt-2 font-mono">
+          <span id="questionsAnsweredTracker">0 / 10 Questions Answered</span>
+          <span id="timerDisplay"><i class="fa-regular fa-clock mr-1 text-emerald-400"></i> Time: 00:00</span>
+        </div>
+      </div>
+
+      <!-- Main Dual Panel / Interactive Question Card Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left / Embedded Reading Text Side Card (Desktop View) -->
+        <div class="hidden lg:block lg:col-span-5">
+          <div class="glass-card rounded-2xl p-6 sticky top-48 max-h-[calc(100vh-220px)] overflow-y-auto space-y-4">
+            <div class="flex items-center justify-between border-b border-emerald-900/60 pb-3">
+              <span class="text-xs font-bold text-neonBright uppercase tracking-wider">A1 Reading Text</span>
+              <span class="text-xs text-slate-400">Read carefully</span>
+            </div>
+            <h3 class="text-lg font-bold text-white leading-snug">Maya's Daily Routine</h3>
+            <div class="text-sm text-slate-300 space-y-3 leading-relaxed font-sans">
+              <p>
+                Maya is fourteen years old and lives in a vibrant city. Every weekday, her alarm rings at 6:30 AM. She gets up, makes her bed, and eats a healthy breakfast with her family. She usually has oatmeal, fresh fruit, and a glass of milk before leaving home at 7:15 AM.
+              </p>
+              <p>
+                Maya walks to school with her best friend, Leo. Classes start at 8:00 AM. Her favorite subjects are English and Science. At noon, she eats lunch in the school cafeteria and chats with her classmates about their weekend plans.
+              </p>
+              <p>
+                After school finishes at 3:00 PM, Maya attends basketball practice on Mondays and Wednesdays. On Tuesdays and Thursdays, she goes to the school library to study and do her homework. In the evening, she helps her parents prepare dinner.
+              </p>
+              <p>
+                Before going to sleep at 9:30 PM, Maya reads a chapter of her favorite book and packs her backpack for the next day. Having a regular daily routine helps her stay organized, healthy, and happy.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right / Question View Card -->
+        <div class="lg:col-span-7 space-y-6">
+
+          <!-- Question Card Holder -->
+          <div id="questionCard" class="glass-card rounded-2xl p-6 sm:p-8 shadow-xl relative min-h-[340px] flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span id="questionNumberIndicator" class="text-xs font-bold px-2.5 py-1 rounded bg-charcoal text-emerald-400 border border-emerald-800">
+                  Question 1 of 10
+                </span>
+                <span id="questionSkillTag" class="text-xs text-slate-400 italic">Literal Details</span>
+              </div>
+
+              <!-- Question Text -->
+              <h3 id="questionPrompt" class="text-base sm:text-lg font-semibold text-white mb-6 leading-relaxed">
+                Loading question...
+              </h3>
+
+              <!-- Question Options Container -->
+              <div id="optionsContainer" class="space-y-3">
+                <!-- Dynamically Rendered Radio Cards -->
+              </div>
+            </div>
+
+            <!-- Card Bottom Navigation Controls -->
+            <div class="flex items-center justify-between pt-6 mt-6 border-t border-emerald-900/50">
+              <button id="prevQuestionBtn" onclick="navigateQuestion(-1)"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-charcoal hover:bg-forest border border-emerald-800/80 text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center space-x-2">
+                <i class="fa-solid fa-chevron-left"></i>
+                <span>Previous</span>
+              </button>
+
+              <!-- Quick Question Map Dots -->
+              <div id="questionMapDots" class="hidden sm:flex items-center space-x-1.5">
+                <!-- Dots generated JS -->
+              </div>
+
+              <button id="nextQuestionBtn" onclick="navigateQuestion(1)"
+                class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-neonGreen to-emerald-500 hover:brightness-110 text-slate-950 transition flex items-center space-x-2 shadow-neon">
+                <span id="nextBtnText">Next Question</span>
+                <i id="nextBtnIcon" class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bottom Finish Assessment Trigger Section -->
+          <div class="flex justify-end">
+            <button onclick="requestAssessmentSubmission()"
+              class="w-full sm:w-auto px-6 py-3 rounded-xl font-extrabold text-sm text-slate-950 bg-gradient-to-r from-neonBright via-emerald-400 to-neonGreen hover:shadow-neon-lg active:scale-95 transition flex items-center justify-center space-x-2">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>Complete & Submit Assessment</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: FINAL ASSESSMENT REPORT (STUDENT RESULTS) -->
+    <!-- ================================================= -->
+    <section id="reportView" class="hidden-view max-w-4xl mx-auto space-y-6 py-4">
+
+      <div class="glass-card rounded-2xl p-6 sm:p-10 shadow-2xl space-y-8 relative overflow-hidden">
+
+        <!-- Top Banner Header -->
+        <div class="border-b border-emerald-900/60 pb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Official Evaluation Summary</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Final Assessment Report</h2>
+            <p class="text-xs sm:text-sm text-slate-400">ReadPulse A1 Adolescent Daily Routine Assessment</p>
+          </div>
+
+          <div class="no-print flex items-center space-x-2">
+            <button onclick="window.print()"
+              class="px-4 py-2 rounded-xl bg-forest hover:bg-emeraldDark border border-emerald-500/50 text-neonBright font-semibold text-xs flex items-center space-x-2 transition shadow">
+              <i class="fa-solid fa-print"></i>
+              <span>Print or Save Result</span>
+            </button>
+            <button onclick="resetToHome()"
+              class="px-4 py-2 rounded-xl bg-charcoal hover:bg-slate-800 border border-slate-700 text-slate-300 font-semibold text-xs flex items-center space-x-2 transition">
+              <i class="fa-solid fa-house"></i>
+              <span>Return Home</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Student Registration Meta Details Card -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-charcoal/80 border border-emerald-900/80 text-xs">
+          <div>
+            <span class="text-slate-500 uppercase font-semibold block">Student Name</span>
+            <span id="reportStudentName" class="font-bold text-slate-100 text-sm">-</span>
+          </div>
+          <div>
+            <span class="text-slate-500 uppercase font-semibold block">Student ID</span>
+            <span id="reportStudentID" class="font-bold text-slate-200 text-sm">-</span>
+          </div>
+          <div>
+            <span class="text-slate-500 uppercase font-semibold block">Group</span>
+            <span id="reportStudentGroup" class="font-bold text-slate-200 text-sm">-</span>
+          </div>
+          <div>
+            <span class="text-slate-500 uppercase font-semibold block">Age</span>
+            <span id="reportStudentAge" class="font-bold text-slate-200 text-sm">-</span>
+          </div>
+        </div>
+
+        <!-- Score Breakdown Highlight Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          
+          <!-- Final Grade Card -->
+          <div class="p-5 rounded-2xl bg-gradient-to-br from-forest/80 to-charcoal border border-emerald-500/40 text-center space-y-1">
+            <span class="text-xs uppercase font-bold text-slate-400">Final Grade</span>
+            <div id="reportScoreDisplay" class="text-4xl font-extrabold text-neonBright">0 / 10</div>
+            <p id="reportPercentageDisplay" class="text-xs text-emerald-400 font-semibold">0%</p>
+          </div>
+
+          <!-- Performance Badge Card -->
+          <div class="p-5 rounded-2xl bg-charcoal border border-emerald-900/80 text-center flex flex-col justify-center items-center space-y-1">
+            <span class="text-xs uppercase font-bold text-slate-400">Performance Level</span>
+            <span id="reportPerformanceBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-950 text-emerald-300 border border-emerald-500/30">
+              Evaluating...
+            </span>
+            <span id="reportTimeUsed" class="text-xs text-slate-400 mt-2"><i class="fa-regular fa-clock"></i> Time: 00:00</span>
+          </div>
+
+          <!-- Answer Summary Counts -->
+          <div class="p-5 rounded-2xl bg-charcoal border border-emerald-900/80 flex flex-col justify-center space-y-2 text-xs">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-1.5">
+              <span class="text-slate-400"><i class="fa-solid fa-circle-check text-emerald-400 mr-1.5"></i> Correct Answers:</span>
+              <span id="reportCorrectCount" class="font-extrabold text-emerald-400 text-sm">0</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-slate-400"><i class="fa-solid fa-circle-xmark text-red-400 mr-1.5"></i> Incorrect Answers:</span>
+              <span id="reportIncorrectCount" class="font-extrabold text-red-400 text-sm">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detailed Feedback Message Box -->
+        <div class="p-5 rounded-2xl bg-forest/40 border border-emerald-500/30 space-y-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-neonBright flex items-center">
+            <i class="fa-solid fa-comment-dots mr-2"></i> Feedback & Guidance
+          </h4>
+          <p id="reportFeedbackText" class="text-sm text-slate-200 leading-relaxed italic">
+            Feedback will load here based on assessment performance.
+          </p>
+        </div>
+
+        <!-- Submission Status & Database Sync Meta Info -->
+        <div class="p-4 rounded-xl bg-obsidian border border-emerald-950 text-xs space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-slate-400">Submission Timestamp: <strong id="reportSubmissionTime" class="text-slate-200">-</strong></span>
+            <span class="text-slate-400">Attempt Number: <strong id="reportAttemptNum" class="text-slate-200">#1</strong></span>
+          </div>
+          <div class="flex items-center space-x-2 pt-2 border-t border-slate-900">
+            <span class="text-slate-400">Database Status:</span>
+            <span id="reportDbStatusBadge" class="px-2.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-950 text-emerald-400 border border-emerald-800">
+              Result uploaded successfully.
+            </span>
+          </div>
+        </div>
+
+        <!-- Final Notice for Students -->
+        <p class="text-center text-xs text-slate-400 italic">
+          "This is your final result. Please show it to your teacher before leaving the page."
+        </p>
+
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- MODAL 1: FULL READING TEXT MODAL -->
+  <div id="readingModal" class="fixed inset-0 z-50 hidden-view flex items-center justify-center p-4 modal-backdrop bg-black/80 backdrop-blur-md">
+    <div class="glass-card w-full max-w-2xl rounded-2xl p-6 sm:p-8 space-y-4 max-h-[90vh] flex flex-col justify-between shadow-2xl border-neonGreen/40">
+      <div class="flex items-center justify-between border-b border-emerald-900/80 pb-3">
+        <div class="flex items-center space-x-2">
+          <i class="fa-solid fa-book-open text-neonBright"></i>
+          <h3 class="font-bold text-white text-base">Reading Text: Maya's Daily Routine</h3>
+        </div>
+        <button onclick="closeReadingModal()" class="text-slate-400 hover:text-white text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto space-y-3 text-sm text-slate-200 leading-relaxed pr-2 font-sans">
+        <p>
+          Maya is fourteen years old and lives in a vibrant city. Every weekday, her alarm rings at 6:30 AM. She gets up, makes her bed, and eats a healthy breakfast with her family. She usually has oatmeal, fresh fruit, and a glass of milk before leaving home at 7:15 AM.
+        </p>
+        <p>
+          Maya walks to school with her best friend, Leo. Classes start at 8:00 AM. Her favorite subjects are English and Science. At noon, she eats lunch in the school cafeteria and chats with her classmates about their weekend plans.
+        </p>
+        <p>
+          After school finishes at 3:00 PM, Maya attends basketball practice on Mondays and Wednesdays. On Tuesdays and Thursdays, she goes to the school library to study and do her homework. In the evening, she helps her parents prepare dinner.
+        </p>
+        <p>
+          Before going to sleep at 9:30 PM, Maya reads a chapter of her favorite book and packs her backpack for the next day. Having a regular daily routine helps her stay organized, healthy, and happy.
+        </p>
+      </div>
+
+      <div class="pt-3 border-t border-emerald-900/80 flex justify-end">
+        <button onclick="closeReadingModal()" class="px-5 py-2 rounded-xl bg-forest hover:bg-emeraldDark border border-emerald-500/40 text-neonBright text-xs font-bold">
+          Close & Return to Question
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CONFIRM SUBMISSION MODAL -->
+  <div id="confirmSubmitModal" class="fixed inset-0 z-50 hidden-view flex items-center justify-center p-4 modal-backdrop bg-black/85 backdrop-blur-md">
+    <div class="glass-card w-full max-w-md rounded-2xl p-6 space-y-5 text-center shadow-2xl border-emerald-500/40">
+      <div class="w-12 h-12 rounded-full bg-forest border border-emerald-500/50 flex items-center justify-center mx-auto text-neonBright text-xl">
+        <i class="fa-solid fa-clipboard-check"></i>
+      </div>
+
+      <div>
+        <h3 class="text-lg font-bold text-white">Submit Assessment Answers?</h3>
+        <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+          Are you sure you want to submit your answers? You cannot change them after submission.
+        </p>
+      </div>
+
+      <div id="unansweredWarning" class="hidden p-3 rounded-lg bg-red-950/60 border border-red-800 text-xs text-red-300 text-left">
+        <i class="fa-solid fa-triangle-exclamation mr-1.5 text-red-400"></i>
+        <span>Some questions are unanswered! You will be automatically moved to the first unanswered question.</span>
+      </div>
+
+      <div class="flex items-center space-x-3 pt-2">
+        <button onclick="closeConfirmModal()" class="w-1/2 py-2.5 rounded-xl bg-charcoal border border-slate-700 text-slate-300 font-semibold text-xs hover:bg-slate-800 transition">
+          Review Answers
+        </button>
+        <button id="finalSubmitExecuteBtn" onclick="executeFinalSubmission()"
+          class="w-1/2 py-2.5 rounded-xl bg-gradient-to-r from-neonGreen to-emerald-400 text-slate-950 font-extrabold text-xs hover:brightness-110 transition shadow-neon">
+          Confirm Submit
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GLOBAL TOAST NOTIFICATION CONTAINER -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden-view transition-all duration-300 max-w-sm">
+    <div id="toastContent" class="glass-card p-4 rounded-xl border flex items-center space-x-3 shadow-2xl">
+      <i id="toastIcon" class="fa-solid fa-circle-check text-neonBright text-lg"></i>
+      <span id="toastMessage" class="text-xs font-medium text-slate-200">Notification message</span>
+    </div>
+  </div>
+
+  <script type="module">
+    // Firebase Web SDK Imports (v11.6.1)
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { 
+      getAuth, 
+      signInAnonymously 
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { 
+      getFirestore, 
+      doc, 
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* ====================================================================
+       1. FIREBASE CONFIGURATION & INITIALIZATION
+       ==================================================================== */
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'readpulse-assessment-app';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' 
+      ? JSON.parse(__firebase_config) 
+      : {
+          apiKey: "YOUR_API_KEY",
+          authDomain: "YOUR_PROJECT.firebaseapp.com",
+          projectId: "YOUR_PROJECT_ID",
+          storageBucket: "YOUR_PROJECT.appspot.com",
+          messagingSenderId: "YOUR_SENDER_ID",
+          appId: "YOUR_APP_ID"
+        };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const COLLECTION_PATH = `artifacts/${appId}/public/data/reading_assessment_results`;
+
+    /* ====================================================================
+       2. ASSESSMENT CONTENT DATA (10 QUESTIONS - DAILY ROUTINE)
+       ==================================================================== */
+    const ASSESSMENT_QUESTIONS = [
+      {
+        id: 1,
+        skill: "Literal Details",
+        question: "What time does Maya's alarm ring on weekdays?",
+        options: [
+          "At 6:00 AM",
+          "At 6:30 AM",
+          "At 7:15 AM",
+          "At 8:00 AM"
+        ],
+        correctIndex: 1
+      },
+      {
+        id: 2,
+        skill: "Literal Details",
+        question: "Who does Maya walk to school with in the morning?",
+        options: [
+          "Her brother",
+          "Her mother",
+          "Her best friend, Leo",
+          "Her English teacher"
+        ],
+        correctIndex: 2
+      },
+      {
+        id: 3,
+        skill: "Literal Details",
+        question: "On which days does Maya attend basketball practice after school?",
+        options: [
+          "Mondays and Wednesdays",
+          "Tuesdays and Thursdays",
+          "Fridays and Saturdays",
+          "Every day after school"
+        ],
+        correctIndex: 0
+      },
+      {
+        id: 4,
+        skill: "Vocabulary",
+        question: "In the text, what does the word 'routine' mean?",
+        options: [
+          "A special holiday trip once a year",
+          "A regular sequence of daily actions and habits",
+          "A type of food served in the school cafeteria",
+          "A difficult exam given by teachers"
+        ],
+        correctIndex: 1
+      },
+      {
+        id: 5,
+        skill: "Vocabulary",
+        question: "What does 'organized' mean in the last sentence of the passage?",
+        options: [
+          "Able to plan and arrange activities systematically",
+          "Feeling very tired after sports practice",
+          "Waking up late in the morning",
+          "Playing computer games all day"
+        ],
+        correctIndex: 0
+      },
+      {
+        id: 6,
+        skill: "Inference",
+        question: "Why does Maya pack her backpack before going to sleep at night?",
+        options: [
+          "Because her teacher asks her to take photos of her backpack",
+          "To be prepared and save time during her morning routine",
+          "Because she does not have a closet in her bedroom",
+          "To carry her basketball to bed"
+        ],
+        correctIndex: 1
+      },
+      {
+        id: 7,
+        skill: "Inference",
+        question: "What can we infer about Maya's lifestyle from the text?",
+        options: [
+          "She spends all her free time watching television.",
+          "She balances study, sports, family responsibilities, and rest effectively.",
+          "She does not enjoy going to school or studying in the library.",
+          "She always arrives late to her morning classes."
+        ],
+        correctIndex: 1
+      },
+      {
+        id: 8,
+        skill: "Inference",
+        question: "Why does Maya go to the school library on Tuesdays and Thursdays?",
+        options: [
+          "To play basketball with Leo",
+          "To help cook dinner for her classmates",
+          "To study quietly and finish her homework assignments",
+          "To sell storybooks to other students"
+        ],
+        correctIndex: 2
+      },
+      {
+        id: 9,
+        skill: "Main Idea",
+        question: "What is the primary main idea of this reading passage?",
+        options: [
+          "How to play basketball in a school tournament",
+          "A description of Maya's balanced daily schedule and healthy habits",
+          "The best food to buy in the school cafeteria",
+          "Why science is the most difficult school subject"
+        ],
+        correctIndex: 1
+      },
+      {
+        id: 10,
+        skill: "Evaluation",
+        question: "Which habit mentioned in the story directly helps Maya start her day with good energy?",
+        options: [
+          "Eating a healthy breakfast with oatmeal, fruit, and milk",
+          "Chatting about weekend plans during lunchtime",
+          "Reading a chapter of her book at night",
+          "Walking to school with Leo"
+        ],
+        correctIndex: 0
+      }
+    ];
+
+    /* ====================================================================
+       3. GLOBAL APPLICATION STATE
+       ==================================================================== */
+    let appState = {
+      student: {
+        fullName: "",
+        studentId: "",
+        group: "",
+        age: ""
+      },
+      attemptId: null,
+      attemptNumber: 1,
+      currentQuestionIndex: 0,
+      answers: {},
+      startTime: null,
+      endTime: null,
+      timerSeconds: 0,
+      timerInterval: null,
+      isSubmitted: false,
+      view: "welcome"
+    };
+
+    /* ====================================================================
+       4. LIFECYCLE & INITIALIZATION
+       ==================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      initializeAuth();
+      setupNetworkStatusListeners();
+      attemptRestoreProgress();
+    });
+
+    async function initializeAuth() {
+      try {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+      } catch (err) {
+        console.warn("Auth initial state fallback:", err);
+      }
+    }
+
+    /* Network Connectivity Auto-Sync Listener */
+    function setupNetworkStatusListeners() {
+      const updateOnlineStatus = () => {
+        const syncDot = document.getElementById('syncDot');
+        const syncText = document.getElementById('syncText');
+        if (navigator.onLine) {
+          syncDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
+          syncText.innerText = "Online & Connected";
+          syncPendingLocalStorageResults();
+        } else {
+          syncDot.className = "w-2.5 h-2.5 rounded-full bg-amber-500";
+          syncText.innerText = "Offline Mode";
+        }
+      };
+
+      window.addEventListener('online', updateOnlineStatus);
+      window.addEventListener('offline', updateOnlineStatus);
+      updateOnlineStatus();
+    }
+
+    /* Restore Unfinished Progress from LocalStorage */
+    function attemptRestoreProgress() {
+      const saved = localStorage.getItem('readpulse_unsubmitted_session');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed && !parsed.isSubmitted && parsed.student && parsed.student.studentId) {
+            appState = { ...appState, ...parsed };
+            showToast("Restored your unfinished assessment session.");
+            switchView('assessment');
+            renderQuestion();
+            startTimer();
+          }
+        } catch (e) {
+          console.error("Error parsing saved progress", e);
+        }
+      }
+    }
+
+    function saveProgressLocally() {
+      if (appState.isSubmitted) return;
+      localStorage.setItem('readpulse_unsubmitted_session', JSON.stringify({
+        student: appState.student,
+        attemptId: appState.attemptId,
+        attemptNumber: appState.attemptNumber,
+        currentQuestionIndex: appState.currentQuestionIndex,
+        answers: appState.answers,
+        startTime: appState.startTime,
+        timerSeconds: appState.timerSeconds,
+        isSubmitted: false
+      }));
+    }
+
+    /* ====================================================================
+       5. VIEW NAVIGATION & USER INTERFACE LOGIC
+       ==================================================================== */
+    window.switchView = function(viewName) {
+      appState.view = viewName;
+      document.getElementById('welcomeView').classList.add('hidden-view');
+      document.getElementById('assessmentView').classList.add('hidden-view');
+      document.getElementById('reportView').classList.add('hidden-view');
+
+      if (viewName === 'welcome') {
+        document.getElementById('welcomeView').classList.remove('hidden-view');
+      } else if (viewName === 'assessment') {
+        document.getElementById('assessmentView').classList.remove('hidden-view');
+      } else if (viewName === 'report') {
+        document.getElementById('reportView').classList.remove('hidden-view');
+      }
+    };
+
+    /* ====================================================================
+       6. STUDENT REGISTRATION & ASSESSMENT START
+       ==================================================================== */
+    window.handleRegistration = async function(e) {
+      e.preventDefault();
+
+      const fullName = document.getElementById('fullName').value.trim();
+      const studentId = document.getElementById('studentId').value.trim();
+      const group = document.getElementById('studentGroup').value.trim();
+      const age = document.getElementById('studentAge').value.trim();
+
+      if (!fullName || !studentId || !group || !age) {
+        showToast("Please complete all registration fields.");
+        return;
+      }
+
+      const attemptCountKey = `readpulse_attempts_${studentId}`;
+      let prevAttempts = parseInt(localStorage.getItem(attemptCountKey) || '0', 10);
+      appState.attemptNumber = prevAttempts + 1;
+      localStorage.setItem(attemptCountKey, appState.attemptNumber.toString());
+
+      appState.student = { fullName, studentId, group, age };
+      appState.attemptId = `ATT-${studentId}-${Date.now()}`;
+      appState.startTime = new Date().toISOString();
+      appState.timerSeconds = 0;
+      appState.answers = {};
+      appState.isSubmitted = false;
+      appState.currentQuestionIndex = 0;
+
+      saveProgressLocally();
+      saveAttemptToFirestore(false);
+
+      switchView('assessment');
+      renderQuestion();
+      startTimer();
+      showToast("Registration saved! You may begin your assessment.");
+    };
+
+    /* Timer Functions */
+    function startTimer() {
+      if (appState.timerInterval) clearInterval(appState.timerInterval);
+      appState.timerInterval = setInterval(() => {
+        appState.timerSeconds++;
+        updateTimerDisplay();
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (appState.timerInterval) {
+        clearInterval(appState.timerInterval);
+        appState.timerInterval = null;
+      }
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(appState.timerSeconds / 60).toString().padStart(2, '0');
+      const secs = (appState.timerSeconds % 60).toString().padStart(2, '0');
+      document.getElementById('timerDisplay').innerHTML = `<i class="fa-regular fa-clock mr-1 text-emerald-400"></i> Time: ${mins}:${secs}`;
+    }
+
+    function formatSeconds(totalSecs) {
+      const mins = Math.floor(totalSecs / 60);
+      const secs = totalSecs % 60;
+      return `${mins}m ${secs}s`;
+    }
+
+    /* ====================================================================
+       7. ASSESSMENT QUESTION ENGINE & MAP NAVIGATION
+       ==================================================================== */
+    function renderQuestion() {
+      const q = ASSESSMENT_QUESTIONS[appState.currentQuestionIndex];
+      if (!q) return;
+
+      document.getElementById('questionNumberIndicator').innerText = `Question ${q.id} of 10`;
+      document.getElementById('questionSkillTag').innerText = q.skill;
+
+      document.getElementById('questionPrompt').innerText = `${q.id}. ${q.question}`;
+
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+
+      const selectedOption = appState.answers[q.id - 1];
+
+      q.options.forEach((optText, optIdx) => {
+        const optionCard = document.createElement('div');
+        const isSelected = selectedOption === optIdx;
+
+        optionCard.className = `option-card p-4 rounded-xl border border-emerald-900/60 bg-charcoal/80 cursor-pointer flex items-center space-x-3 transition ${isSelected ? 'selected' : ''}`;
+        optionCard.onclick = () => selectOption(q.id - 1, optIdx);
+
+        const letters = ['A', 'B', 'C', 'D'];
+        optionCard.innerHTML = `
+          <div class="w-7 h-7 rounded-lg border ${isSelected ? 'border-neonGreen bg-neonGreen text-slate-950' : 'border-slate-700 bg-obsidian text-slate-400'} flex items-center justify-center font-bold text-xs">
+            ${letters[optIdx]}
+          </div>
+          <span class="text-xs sm:text-sm text-slate-200 flex-grow leading-relaxed">${optText}</span>
+          ${isSelected ? '<i class="fa-solid fa-circle-check text-neonBright text-base"></i>' : ''}
+        `;
+        optionsContainer.appendChild(optionCard);
+      });
+
+      const prevBtn = document.getElementById('prevQuestionBtn');
+      prevBtn.disabled = appState.currentQuestionIndex === 0;
+
+      const nextBtnText = document.getElementById('nextBtnText');
+      if (appState.currentQuestionIndex === ASSESSMENT_QUESTIONS.length - 1) {
+        nextBtnText.innerText = "Review Final";
+      } else {
+        nextBtnText.innerText = "Next Question";
+      }
+
+      renderQuestionMapDots();
+
+      const answeredCount = Object.keys(appState.answers).length;
+      const progressPercent = Math.round(((appState.currentQuestionIndex + 1) / 10) * 100);
+      document.getElementById('progressBarFill').style.width = `${progressPercent}%`;
+      document.getElementById('questionsAnsweredTracker').innerText = `${answeredCount} / 10 Questions Answered`;
+    }
+
+    function selectOption(qIdx, optionIdx) {
+      if (appState.isSubmitted) return;
+      appState.answers[qIdx] = optionIdx;
+      saveProgressLocally();
+      saveAttemptToFirestore(false);
+      renderQuestion();
+    }
+
+    window.navigateQuestion = function(direction) {
+      const newIdx = appState.currentQuestionIndex + direction;
+      if (newIdx >= 0 && newIdx < ASSESSMENT_QUESTIONS.length) {
+        appState.currentQuestionIndex = newIdx;
+        renderQuestion();
+      }
+    };
+
+    function renderQuestionMapDots() {
+      const dotsContainer = document.getElementById('questionMapDots');
+      dotsContainer.innerHTML = '';
+
+      ASSESSMENT_QUESTIONS.forEach((q, idx) => {
+        const dot = document.createElement('button');
+        const isCurrent = idx === appState.currentQuestionIndex;
+        const isAnswered = appState.answers.hasOwnProperty(idx);
+
+        let dotClass = "w-6 h-6 rounded-md text-[10px] font-bold transition flex items-center justify-center ";
+        if (isCurrent) {
+          dotClass += "bg-neonGreen text-slate-950 ring-2 ring-emerald-400 ";
+        } else if (isAnswered) {
+          dotClass += "bg-emerald-950 border border-emerald-500/60 text-neonBright ";
+        } else {
+          dotClass += "bg-charcoal border border-slate-800 text-slate-500 hover:text-slate-300 ";
+        }
+
+        dot.className = dotClass;
+        dot.innerText = q.id;
+        dot.onclick = () => {
+          appState.currentQuestionIndex = idx;
+          renderQuestion();
+        };
+        dotsContainer.appendChild(dot);
+      });
+    }
+
+    /* Modal Reading Drawer Controls */
+    window.openReadingModal = function() {
+      document.getElementById('readingModal').classList.remove('hidden-view');
+    };
+    window.closeReadingModal = function() {
+      document.getElementById('readingModal').classList.add('hidden-view');
+    };
+
+    /* ====================================================================
+       8. VALIDATION, SUBMISSION & AUTOMATIC SCORING
+       ==================================================================== */
+    window.requestAssessmentSubmission = function() {
+      const answeredKeys = Object.keys(appState.answers);
+      const unansweredWarning = document.getElementById('unansweredWarning');
+
+      if (answeredKeys.length < 10) {
+        let firstUnanswered = -1;
+        for (let i = 0; i < 10; i++) {
+          if (!appState.answers.hasOwnProperty(i)) {
+            firstUnanswered = i;
+            break;
+          }
+        }
+
+        if (firstUnanswered !== -1) {
+          appState.currentQuestionIndex = firstUnanswered;
+          renderQuestion();
+        }
+
+        unansweredWarning.classList.remove('hidden-view');
+      } else {
+        unansweredWarning.classList.add('hidden-view');
+      }
+
+      document.getElementById('confirmSubmitModal').classList.remove('hidden-view');
+    };
+
+    window.closeConfirmModal = function() {
+      document.getElementById('confirmSubmitModal').classList.add('hidden-view');
+    };
+
+    window.executeFinalSubmission = async function() {
+      const submitBtn = document.getElementById('finalSubmitExecuteBtn');
+      submitBtn.disabled = true;
+      submitBtn.innerText = "Uploading...";
+
+      stopTimer();
+      appState.isSubmitted = true;
+      appState.endTime = new Date().toISOString();
+
+      let correctCount = 0;
+      ASSESSMENT_QUESTIONS.forEach((q, idx) => {
+        if (appState.answers[idx] === q.correctIndex) {
+          correctCount++;
+        }
+      });
+
+      const incorrectCount = 10 - correctCount;
+      const score = correctCount;
+      const percentage = (correctCount / 10) * 100;
+
+      let performanceLevel = "";
+      let feedbackMessage = "";
+
+      if (score >= 9) {
+        performanceLevel = "Excellent Performance";
+        feedbackMessage = "Excellent work! You demonstrated a strong understanding of the text.";
+      } else if (score >= 7) {
+        performanceLevel = "Good Performance";
+        feedbackMessage = "Good work! You understood most of the information in the text.";
+      } else if (score >= 5) {
+        performanceLevel = "Developing Performance";
+        feedbackMessage = "You are making progress. Review the text and continue practicing.";
+      } else {
+        performanceLevel = "Needs More Practice";
+        feedbackMessage = "Continue practicing. Read carefully and focus on the main information.";
+      }
+
+      const resultPayload = {
+        fullName: appState.student.fullName,
+        studentID: appState.student.studentId,
+        group: appState.student.group,
+        age: parseInt(appState.student.age, 10),
+        assessmentTitle: "Maya's Daily Routine (A1 Reading)",
+        date: new Date().toLocaleDateString(),
+        startTime: appState.startTime,
+        submissionTime: appState.endTime,
+        timeUsedSeconds: appState.timerSeconds,
+        timeUsedFormatted: formatSeconds(appState.timerSeconds),
+        selectedAnswers: appState.answers,
+        correctAnswers: correctCount,
+        incorrectAnswers: incorrectCount,
+        finalGrade: score,
+        percentage: percentage,
+        performanceLevel: performanceLevel,
+        feedbackMessage: feedbackMessage,
+        attemptNumber: appState.attemptNumber,
+        status: "completed"
+      };
+
+      appState.finalReport = resultPayload;
+
+      const isSavedOnline = await saveAttemptToFirestore(true, resultPayload);
+      localStorage.removeItem('readpulse_unsubmitted_session');
+
+      closeConfirmModal();
+      submitBtn.disabled = false;
+      submitBtn.innerText = "Confirm Submit";
+
+      renderFinalReport(resultPayload, isSavedOnline);
+      switchView('report');
+
+      if (isSavedOnline) {
+        showToast("Your assessment has been submitted successfully.");
+      } else {
+        showToast("Your result is saved on this device and will be uploaded when the connection returns.");
+      }
+    };
+
+    /* ====================================================================
+       9. FIRESTORE DATABASE STORAGE & OFFLINE SYNC
+       ==================================================================== */
+    async function saveAttemptToFirestore(isFinal = false, payloadOverride = null) {
+      if (!appState.attemptId || !appState.student.studentId) return false;
+
+      const payload = payloadOverride || {
+        fullName: appState.student.fullName,
+        studentID: appState.student.studentId,
+        group: appState.student.group,
+        age: parseInt(appState.student.age, 10),
+        assessmentTitle: "Maya's Daily Routine (A1 Reading)",
+        date: new Date().toLocaleDateString(),
+        startTime: appState.startTime,
+        submissionTime: isFinal ? new Date().toISOString() : null,
+        timeUsedSeconds: appState.timerSeconds,
+        timeUsedFormatted: formatSeconds(appState.timerSeconds),
+        selectedAnswers: appState.answers,
+        attemptNumber: appState.attemptNumber,
+        status: isFinal ? "completed" : "incomplete"
+      };
+
+      try {
+        if (navigator.onLine && auth.currentUser) {
+          const docRef = doc(db, COLLECTION_PATH, appState.attemptId);
+          await setDoc(docRef, payload, { merge: true });
+          removePendingOfflineResult(appState.attemptId);
+          return true;
+        } else {
+          throw new Error("Offline or Auth pending");
+        }
+      } catch (err) {
+        console.warn("Firestore save fallback to localStorage:", err);
+        if (isFinal) {
+          queueOfflineResult(appState.attemptId, payload);
+        }
+        return false;
+      }
+    }
+
+    function queueOfflineResult(attemptId, payload) {
+      const queue = JSON.parse(localStorage.getItem('readpulse_offline_queue') || '{}');
+      queue[attemptId] = payload;
+      localStorage.setItem('readpulse_offline_queue', JSON.stringify(queue));
+    }
+
+    function removePendingOfflineResult(attemptId) {
+      const queue = JSON.parse(localStorage.getItem('readpulse_offline_queue') || '{}');
+      if (queue[attemptId]) {
+        delete queue[attemptId];
+        localStorage.setItem('readpulse_offline_queue', JSON.stringify(queue));
+      }
+    }
+
+    async function syncPendingLocalStorageResults() {
+      const queue = JSON.parse(localStorage.getItem('readpulse_offline_queue') || '{}');
+      const keys = Object.keys(queue);
+      if (keys.length === 0 || !auth.currentUser) return;
+
+      for (const attemptId of keys) {
+        try {
+          const payload = queue[attemptId];
+          const docRef = doc(db, COLLECTION_PATH, attemptId);
+          await setDoc(docRef, payload, { merge: true });
+          removePendingOfflineResult(attemptId);
+          console.log(`Synced offline result: ${attemptId}`);
+        } catch (e) {
+          console.error("Sync error for " + attemptId, e);
+        }
+      }
+      showToast("Offline results synchronized with cloud database.");
+    }
+
+    /* ====================================================================
+       10. RENDER FINAL STUDENT REPORT VIEW
+       ==================================================================== */
+    function renderFinalReport(data, isOnlineSuccess) {
+      document.getElementById('reportStudentName').innerText = data.fullName;
+      document.getElementById('reportStudentID').innerText = data.studentID;
+      document.getElementById('reportStudentGroup').innerText = data.group;
+      document.getElementById('reportStudentAge').innerText = `${data.age} yrs`;
+
+      document.getElementById('reportScoreDisplay').innerText = `${data.finalGrade} / 10`;
+      document.getElementById('reportPercentageDisplay').innerText = `${data.percentage}% Score`;
+
+      const badge = document.getElementById('reportPerformanceBadge');
+      badge.innerText = data.performanceLevel;
+
+      if (data.finalGrade >= 9) {
+        badge.className = "px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-950 text-neonBright border border-neonGreen";
+      } else if (data.finalGrade >= 7) {
+        badge.className = "px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-950 text-emerald-300 border border-emerald-500/40";
+      } else if (data.finalGrade >= 5) {
+        badge.className = "px-3 py-1 rounded-full text-xs font-extrabold bg-amber-950 text-amber-300 border border-amber-600/40";
+      } else {
+        badge.className = "px-3 py-1 rounded-full text-xs font-extrabold bg-red-950 text-red-300 border border-red-600/40";
+      }
+
+      document.getElementById('reportTimeUsed').innerHTML = `<i class="fa-regular fa-clock"></i> Time: ${data.timeUsedFormatted}`;
+      document.getElementById('reportCorrectCount').innerText = data.correctAnswers;
+      document.getElementById('reportIncorrectCount').innerText = data.incorrectAnswers;
+
+      document.getElementById('reportFeedbackText').innerText = `"${data.feedbackMessage}"`;
+
+      document.getElementById('reportSubmissionTime').innerText = new Date(data.submissionTime).toLocaleString();
+      document.getElementById('reportAttemptNum').innerText = `#${data.attemptNumber}`;
+
+      const dbBadge = document.getElementById('reportDbStatusBadge');
+      if (isOnlineSuccess) {
+        dbBadge.innerText = "Result uploaded successfully.";
+        dbBadge.className = "px-2.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-950 text-emerald-400 border border-emerald-800";
+      } else {
+        dbBadge.innerText = "Result saved on this device. Waiting for internet connection.";
+        dbBadge.className = "px-2.5 py-0.5 rounded text-[11px] font-semibold bg-amber-950 text-amber-400 border border-amber-800";
+      }
+    }
+
+    window.resetToHome = function() {
+      if (confirm("Return to home? Ensure you have printed or saved your report.")) {
+        appState.student = { fullName: "", studentId: "", group: "", age: "" };
+        appState.isSubmitted = false;
+        switchView('welcome');
+      }
+    };
+
+    /* ====================================================================
+       11. GLOBAL TOAST NOTIFICATION SYSTEM
+       ==================================================================== */
+    function showToast(message) {
+      const toast = document.getElementById('toastNotification');
+      const toastMsg = document.getElementById('toastMessage');
+      toastMsg.innerText = message;
+
+      toast.classList.remove('hidden-view');
+      setTimeout(() => {
+        toast.classList.add('hidden-view');
+      }, 4000);
+    }
+  </script>
+</body>
+</html>
